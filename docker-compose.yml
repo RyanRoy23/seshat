@@ -1,0 +1,25 @@
+# SESHΛT — Agentic AI Governance Scanner
+# Lancement : docker compose up --build
+# Frontend : http://localhost:3000
+# Backend API : http://localhost:8000/docs
+
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: seshat-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    container_name: seshat-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped

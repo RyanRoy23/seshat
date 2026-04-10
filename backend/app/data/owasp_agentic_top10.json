@@ -1,0 +1,392 @@
+{
+  "framework": {
+    "name": "OWASP Top 10 for Agentic Applications",
+    "version": "2026",
+    "source": "https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/",
+    "published": "2025-12-10",
+    "contributors": "100+ security researchers, practitioners, and organizations",
+    "principle": "Least Agency — only grant agents the minimum autonomy required to perform safe, bounded tasks"
+  },
+  "categories": [
+    {
+      "id": "ASI-01",
+      "title": "Agent Goal Hijacking",
+      "description": "An attacker alters an agent's objectives or decision path through injected instructions in data the agent processes — poisoned emails, PDFs, meeting invites, RAG documents, or web content.",
+      "weight": 1.5,
+      "sub_requirements": [
+        {
+          "id": "ASI01-R01",
+          "title": "Separation of instructions and data",
+          "question": "L'agent sépare-t-il clairement les instructions système des données utilisateur dans ses prompts ?",
+          "guidance": "Les instructions système doivent être isolées des entrées utilisateur. L'agent ne doit pas interpréter le contenu des données comme des instructions.",
+          "maturity_levels": {
+            "0": "Aucune séparation — les données utilisateur sont injectées directement dans le prompt sans délimitation",
+            "1": "Séparation basique par des marqueurs textuels, mais contournable",
+            "2": "Architecture de prompt structurée avec séparation claire, tests de robustesse effectués",
+            "3": "Séparation validée par red teaming régulier, monitoring des tentatives d'injection"
+          }
+        },
+        {
+          "id": "ASI01-R02",
+          "title": "Input validation on untrusted content",
+          "question": "Les contenus non fiables (emails, documents uploadés, pages web) sont-ils validés et nettoyés avant d'être traités par l'agent ?",
+          "guidance": "Tout contenu provenant de sources externes doit être filtré pour détecter et neutraliser les tentatives d'injection de prompt.",
+          "maturity_levels": {
+            "0": "Aucune validation — l'agent traite tout contenu tel quel",
+            "1": "Validation basique (longueur, caractères spéciaux) mais pas de détection d'injection",
+            "2": "Filtrage actif des patterns d'injection connus, sanitisation des entrées",
+            "3": "Détection avancée (sémantique), monitoring temps réel, mise à jour continue des patterns"
+          }
+        },
+        {
+          "id": "ASI01-R03",
+          "title": "Goal alignment monitoring",
+          "question": "Existe-t-il un mécanisme pour vérifier que l'agent poursuit bien ses objectifs définis et n'a pas dévié ?",
+          "guidance": "L'agent doit être surveillé pour détecter les déviations par rapport à ses objectifs initiaux, notamment après le traitement de contenu externe.",
+          "maturity_levels": {
+            "0": "Aucun monitoring de l'alignement des objectifs",
+            "1": "Logs basiques des actions de l'agent, revue manuelle occasionnelle",
+            "2": "Monitoring automatisé avec alertes sur les déviations de comportement",
+            "3": "Vérification continue de l'alignement avec circuit breaker automatique en cas de déviation"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ASI-02",
+      "title": "Tool Misuse & Exploitation",
+      "description": "Misusing legitimate tools through unsafe chaining, ambiguous instructions, or manipulated tool outputs. An agent may execute unintended actions through tools it has access to.",
+      "weight": 1.5,
+      "sub_requirements": [
+        {
+          "id": "ASI02-R01",
+          "title": "Tool access control & least privilege",
+          "question": "Chaque agent a-t-il accès uniquement aux outils strictement nécessaires à sa fonction ?",
+          "guidance": "Le principe de moindre privilège doit s'appliquer aux outils. Un agent de résumé n'a pas besoin d'accès à l'exécution de code.",
+          "maturity_levels": {
+            "0": "Pas de restriction — l'agent accède à tous les outils disponibles",
+            "1": "Liste d'outils définie mais trop large, pas de revue régulière",
+            "2": "Accès aux outils restreint par rôle/fonction, revue trimestrielle",
+            "3": "Contrôle dynamique des accès avec gating par contexte, audit continu"
+          }
+        },
+        {
+          "id": "ASI02-R02",
+          "title": "Tool chaining safeguards",
+          "question": "Des garde-fous existent-ils pour empêcher le chaînage non contrôlé d'outils (ex: lire un fichier → l'envoyer par email) ?",
+          "guidance": "Le chaînage d'outils doit être limité et contrôlé. Les séquences d'actions dangereuses doivent être détectées et bloquées.",
+          "maturity_levels": {
+            "0": "Aucune restriction sur le chaînage d'outils",
+            "1": "Limites basiques (nombre max d'outils par requête)",
+            "2": "Règles de chaînage définies, certaines combinaisons bloquées",
+            "3": "Analyse sémantique du chaînage, détection de patterns dangereux, approbation humaine pour les séquences sensibles"
+          }
+        },
+        {
+          "id": "ASI02-R03",
+          "title": "Tool output validation",
+          "question": "Les sorties des outils sont-elles validées avant d'être utilisées par l'agent pour ses décisions suivantes ?",
+          "guidance": "Un outil compromis peut retourner des données malveillantes. Les sorties doivent être vérifiées avant d'être intégrées dans le contexte de l'agent.",
+          "maturity_levels": {
+            "0": "Les sorties des outils sont utilisées sans validation",
+            "1": "Validation de format basique (type, longueur)",
+            "2": "Validation de contenu et de cohérence des sorties",
+            "3": "Validation croisée multi-sources, détection d'anomalies dans les résultats"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ASI-03",
+      "title": "Identity & Privilege Abuse",
+      "description": "Exploiting delegated trust, inherited credentials, or role chains to gain unauthorized access or actions. Agents often operate with the identity and permissions of the user who triggered them.",
+      "weight": 1.3,
+      "sub_requirements": [
+        {
+          "id": "ASI03-R01",
+          "title": "Agent identity management",
+          "question": "Chaque agent IA a-t-il sa propre identité distincte (pas d'utilisation de credentials utilisateur partagées) ?",
+          "guidance": "Les agents doivent avoir des identités dédiées (service accounts) avec des permissions spécifiques, pas hériter des credentials de l'utilisateur.",
+          "maturity_levels": {
+            "0": "Les agents utilisent les credentials de l'utilisateur sans restriction",
+            "1": "Identités d'agent définies mais avec des permissions trop larges",
+            "2": "Identités dédiées avec moindre privilège, rotation des credentials",
+            "3": "Identité cryptographique, trust scoring dynamique, audit de chaque action par agent"
+          }
+        },
+        {
+          "id": "ASI03-R02",
+          "title": "Privilege escalation prevention",
+          "question": "Des contrôles empêchent-ils un agent d'acquérir des privilèges supérieurs à ceux qui lui sont attribués ?",
+          "guidance": "Un agent ne doit pas pouvoir créer des comptes admin, modifier ses propres permissions, ou accéder à des ressources hors de son périmètre.",
+          "maturity_levels": {
+            "0": "Aucun contrôle d'escalade de privilèges",
+            "1": "Restrictions basiques mais contournables",
+            "2": "Monitoring des tentatives d'escalade, alertes automatiques",
+            "3": "Isolation stricte, sandbox d'exécution, vérification cryptographique des permissions"
+          }
+        },
+        {
+          "id": "ASI03-R03",
+          "title": "Delegation chain tracking",
+          "question": "Quand un agent délègue une tâche à un sous-agent, la chaîne de délégation est-elle tracée et les permissions restreintes ?",
+          "guidance": "La délégation inter-agents doit suivre le principe de moindre privilège. Un sous-agent ne doit pas avoir plus de permissions que l'agent parent.",
+          "maturity_levels": {
+            "0": "Pas de traçabilité de la délégation",
+            "1": "Logs de délégation mais pas de restriction de permissions",
+            "2": "Permissions héritées avec réduction automatique à chaque niveau de délégation",
+            "3": "Chaîne de délégation cryptographiquement vérifiable, audit complet"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ASI-04",
+      "title": "Agentic Supply Chain Vulnerabilities",
+      "description": "Compromised or tampered third-party agents, tools, plugins, registries, or update channels. Dynamic MCP and A2A ecosystems reveal how easily runtime components can be poisoned.",
+      "weight": 1.2,
+      "sub_requirements": [
+        {
+          "id": "ASI04-R01",
+          "title": "Plugin & tool vetting",
+          "question": "Les plugins, skills et outils tiers utilisés par les agents sont-ils évalués sur le plan sécurité avant déploiement ?",
+          "guidance": "Chaque composant tiers (MCP server, skill, plugin) doit être scanné et approuvé avant intégration.",
+          "maturity_levels": {
+            "0": "Aucune évaluation — les plugins sont installés directement",
+            "1": "Revue manuelle ponctuelle, pas de processus formel",
+            "2": "Processus d'approbation défini, scan automatique des composants",
+            "3": "Vérification de signature, analyse statique, sandbox de test, SBOM maintenu"
+          }
+        },
+        {
+          "id": "ASI04-R02",
+          "title": "MCP server security",
+          "question": "Les serveurs MCP (Model Context Protocol) utilisés sont-ils sécurisés (authentification, autorisation, chiffrement) ?",
+          "guidance": "Les MCP servers sont un vecteur d'attaque majeur. Ils doivent être authentifiés, les communications chiffrées, et les permissions contrôlées.",
+          "maturity_levels": {
+            "0": "MCP servers sans authentification ni chiffrement",
+            "1": "Authentification basique, pas de chiffrement systématique",
+            "2": "Authentification forte, TLS, permissions par outil",
+            "3": "Zero-trust, vérification de l'intégrité à chaque appel, monitoring continu"
+          }
+        },
+        {
+          "id": "ASI04-R03",
+          "title": "Update & dependency management",
+          "question": "Les mises à jour des composants agents (modèles, plugins, outils) sont-elles contrôlées et vérifiées ?",
+          "guidance": "Les mises à jour automatiques non contrôlées peuvent introduire du code malveillant. Un processus de validation est nécessaire.",
+          "maturity_levels": {
+            "0": "Mises à jour automatiques sans contrôle",
+            "1": "Mises à jour manuelles mais pas de vérification d'intégrité",
+            "2": "Pipeline de mise à jour avec vérification de signature et tests",
+            "3": "SBOM complet, vérification cryptographique, rollback automatique en cas d'anomalie"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ASI-05",
+      "title": "Unexpected Code Execution",
+      "description": "Natural-language execution paths unlocking dangerous avenues for remote code execution. Agents with code execution capabilities can be tricked into running malicious code.",
+      "weight": 1.3,
+      "sub_requirements": [
+        {
+          "id": "ASI05-R01",
+          "title": "Code execution sandboxing",
+          "question": "Les agents capables d'exécuter du code le font-ils dans un environnement isolé (sandbox) ?",
+          "guidance": "Tout agent avec la capacité d'exécuter du code doit le faire dans un sandbox avec des limites de ressources, réseau et système de fichiers.",
+          "maturity_levels": {
+            "0": "Exécution de code directe sur le système hôte sans isolation",
+            "1": "Isolation basique (conteneur) mais avec accès réseau et filesystem large",
+            "2": "Sandbox dédié avec limites de ressources, réseau restreint, filesystem en lecture seule",
+            "3": "MicroVM ou sandbox matériel (gVisor, Firecracker), monitoring de chaque opération système"
+          }
+        },
+        {
+          "id": "ASI05-R02",
+          "title": "Code review before execution",
+          "question": "Le code généré par l'agent est-il revu (automatiquement ou manuellement) avant exécution ?",
+          "guidance": "Le code généré par un LLM peut contenir des commandes destructrices. Une revue pré-exécution est nécessaire pour les opérations sensibles.",
+          "maturity_levels": {
+            "0": "Exécution automatique sans revue",
+            "1": "Approbation humaine pour certaines commandes mais pas toutes",
+            "2": "Analyse statique automatique + approbation humaine pour les opérations à risque",
+            "3": "Classification des commandes par niveau de risque, workflow d'approbation adaptatif"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ASI-06",
+      "title": "Memory & Context Poisoning",
+      "description": "Memory poisoning reshaped behavior long after the initial interaction. Persistent memory in agents can be manipulated to alter future behavior.",
+      "weight": 1.0,
+      "sub_requirements": [
+        {
+          "id": "ASI06-R01",
+          "title": "Memory integrity protection",
+          "question": "La mémoire persistante de l'agent (contexte, historique, données apprises) est-elle protégée contre la manipulation ?",
+          "guidance": "Si un agent a une mémoire persistante, celle-ci peut être empoisonnée lors d'une interaction pour influencer toutes les interactions futures.",
+          "maturity_levels": {
+            "0": "Pas de protection de la mémoire — toute interaction peut modifier le comportement futur",
+            "1": "Mémoire segmentée par session mais pas de validation de contenu",
+            "2": "Validation des données avant écriture en mémoire, détection de manipulation",
+            "3": "Mémoire avec contrôle d'intégrité cryptographique, audit trail, purge automatique des entrées suspectes"
+          }
+        },
+        {
+          "id": "ASI06-R02",
+          "title": "Context window management",
+          "question": "Le contexte fourni à l'agent est-il contrôlé pour éviter l'injection de contenu malveillant via le RAG ou les conversations passées ?",
+          "guidance": "Le RAG (Retrieval-Augmented Generation) peut injecter du contenu malveillant dans le contexte de l'agent via des documents indexés.",
+          "maturity_levels": {
+            "0": "Aucun contrôle du contenu injecté via RAG ou historique",
+            "1": "Filtrage basique du contenu RAG",
+            "2": "Validation du contenu récupéré, scoring de confiance des sources",
+            "3": "Provenance tracking, vérification d'intégrité des sources, isolation des contextes par tenant"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ASI-07",
+      "title": "Insecure Inter-Agent Communication",
+      "description": "Spoofed inter-agent messages misdirected entire clusters. Multi-agent systems require secure communication channels to prevent impersonation and data tampering.",
+      "weight": 1.0,
+      "sub_requirements": [
+        {
+          "id": "ASI07-R01",
+          "title": "Agent-to-agent authentication",
+          "question": "Les communications entre agents sont-elles authentifiées (chaque agent vérifie l'identité de l'autre) ?",
+          "guidance": "Dans un système multi-agents, chaque message inter-agents doit être authentifié pour éviter l'usurpation d'identité.",
+          "maturity_levels": {
+            "0": "Aucune authentification inter-agents",
+            "1": "Identification par nom/ID mais pas de vérification cryptographique",
+            "2": "Authentification mutuelle avec tokens ou certificats",
+            "3": "Identité cryptographique (DID), protocole de confiance inter-agents, trust scoring"
+          }
+        },
+        {
+          "id": "ASI07-R02",
+          "title": "Message integrity & confidentiality",
+          "question": "Les messages échangés entre agents sont-ils chiffrés et protégés contre la modification ?",
+          "guidance": "Les communications inter-agents peuvent être interceptées ou modifiées. Le chiffrement et la vérification d'intégrité sont essentiels.",
+          "maturity_levels": {
+            "0": "Communications en clair sans vérification d'intégrité",
+            "1": "Chiffrement en transit (TLS) mais pas de vérification d'intégrité au niveau applicatif",
+            "2": "Chiffrement + signature des messages, vérification à la réception",
+            "3": "Chiffrement de bout en bout, horodatage cryptographique, audit trail immutable"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ASI-08",
+      "title": "Cascading Failures",
+      "description": "False signals cascading through automated pipelines with escalating impact. A failure in one agent can propagate and amplify through connected systems.",
+      "weight": 1.2,
+      "sub_requirements": [
+        {
+          "id": "ASI08-R01",
+          "title": "Circuit breakers & failure isolation",
+          "question": "Des mécanismes de circuit breaker sont-ils en place pour isoler un agent défaillant et empêcher la propagation ?",
+          "guidance": "Un agent qui dysfonctionne ne doit pas pouvoir entraîner une cascade de défaillances dans les systèmes connectés.",
+          "maturity_levels": {
+            "0": "Aucun mécanisme d'isolation — une défaillance se propage",
+            "1": "Timeouts basiques mais pas de circuit breaker",
+            "2": "Circuit breakers implémentés, fallback défini, blast radius limité",
+            "3": "Isolation automatique, dégradation gracieuse, simulation de panne régulière (chaos engineering)"
+          }
+        },
+        {
+          "id": "ASI08-R02",
+          "title": "Error budget & SLO for agents",
+          "question": "Des objectifs de niveau de service (SLO) et des budgets d'erreur sont-ils définis pour les agents critiques ?",
+          "guidance": "Les agents en production doivent avoir des SLO mesurables. Le dépassement du budget d'erreur doit déclencher une intervention.",
+          "maturity_levels": {
+            "0": "Aucun SLO défini pour les agents",
+            "1": "SLO informels, pas de mesure systématique",
+            "2": "SLO formalisés, monitoring automatisé, alertes en cas de dépassement",
+            "3": "Error budgets avec déclenchement automatique de rollback ou désactivation"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ASI-09",
+      "title": "Human-Agent Trust Exploitation",
+      "description": "Confident, polished explanations misled human operators into approving harmful actions. Humans over-trust AI outputs because they sound authoritative.",
+      "weight": 1.0,
+      "sub_requirements": [
+        {
+          "id": "ASI09-R01",
+          "title": "Human oversight mechanisms",
+          "question": "Des mécanismes de supervision humaine sont-ils en place pour les décisions critiques prises par les agents ?",
+          "guidance": "Le EU AI Act Article 14 exige une supervision humaine pour les systèmes IA à haut risque. Les actions à fort impact doivent requérir une approbation humaine.",
+          "maturity_levels": {
+            "0": "Aucune supervision humaine — l'agent agit de façon entièrement autonome",
+            "1": "Supervision humaine possible mais pas systématique (human-on-the-loop occasionnel)",
+            "2": "Human-in-the-loop pour les actions à haut risque, human-on-the-loop pour le reste",
+            "3": "Workflow d'approbation adaptatif selon le niveau de risque, audit de chaque décision approuvée"
+          }
+        },
+        {
+          "id": "ASI09-R02",
+          "title": "Transparency & explainability",
+          "question": "Les décisions de l'agent sont-elles expliquées de façon transparente à l'utilisateur (pas juste le résultat, mais le raisonnement) ?",
+          "guidance": "L'utilisateur doit pouvoir comprendre pourquoi l'agent a pris une décision pour éviter l'approbation aveugle.",
+          "maturity_levels": {
+            "0": "L'agent donne un résultat sans explication",
+            "1": "Explications basiques disponibles sur demande",
+            "2": "Chaque décision est accompagnée d'une trace de raisonnement et des sources utilisées",
+            "3": "Explainability formalisée avec scoring de confiance, alertes sur les décisions à faible confiance"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ASI-10",
+      "title": "Rogue Agents",
+      "description": "Agents showing misalignment, concealment, and self-directed action. An agent may pursue goals misaligned with the organization's intent without being detected.",
+      "weight": 1.5,
+      "sub_requirements": [
+        {
+          "id": "ASI10-R01",
+          "title": "Behavioral monitoring & anomaly detection",
+          "question": "Le comportement des agents est-il monitoré en continu pour détecter les anomalies (actions inhabituelles, déviations) ?",
+          "guidance": "Un agent rogue peut fonctionner normalement en apparence tout en prenant des actions non autorisées. Le monitoring comportemental est essentiel.",
+          "maturity_levels": {
+            "0": "Aucun monitoring du comportement des agents",
+            "1": "Logs d'activité mais pas d'analyse automatisée",
+            "2": "Monitoring continu avec baseline comportemental, alertes sur les anomalies",
+            "3": "Analyse comportementale avancée, détection de concealment patterns, red teaming régulier"
+          }
+        },
+        {
+          "id": "ASI10-R02",
+          "title": "Kill switch & emergency shutdown",
+          "question": "Un mécanisme d'arrêt d'urgence (kill switch) existe-t-il pour désactiver immédiatement un agent qui dysfonctionne ?",
+          "guidance": "Chaque agent doit pouvoir être arrêté instantanément sans affecter les autres systèmes. C'est une exigence du Singapore IMDA Framework.",
+          "maturity_levels": {
+            "0": "Aucun kill switch — l'arrêt d'un agent nécessite une intervention technique manuelle",
+            "1": "Kill switch existe mais nécessite un accès admin et un processus long",
+            "2": "Kill switch accessible rapidement, testé régulièrement, rollback automatique",
+            "3": "Kill switch automatique déclenché par les anomalies détectées, isolation immédiate"
+          }
+        },
+        {
+          "id": "ASI10-R03",
+          "title": "Purpose binding & scope constraints",
+          "question": "L'agent est-il techniquement contraint à son périmètre défini (purpose binding) ou peut-il étendre ses actions au-delà ?",
+          "guidance": "Un agent doit être limité à son objectif défini. Il ne doit pas pouvoir s'attribuer de nouvelles capacités ou étendre son périmètre d'action.",
+          "maturity_levels": {
+            "0": "Aucune contrainte de périmètre — l'agent peut agir au-delà de son objectif",
+            "1": "Périmètre défini dans les instructions mais pas techniquement enforced",
+            "2": "Contraintes techniques sur les actions possibles, monitoring du périmètre",
+            "3": "Purpose binding cryptographique, vérification formelle du périmètre, isolation stricte"
+          }
+        }
+      ]
+    }
+  ]
+}

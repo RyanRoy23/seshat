@@ -1,0 +1,264 @@
+{
+  "framework": {
+    "name": "EU AI Act — Regulation (EU) 2024/1689",
+    "scope": "High-Risk AI Systems (Annex III)",
+    "enforcement_date": "2026-08-02",
+    "max_fines": {
+      "prohibited_practices": {"amount": 35000000, "pct_turnover": 0.07},
+      "high_risk_violations": {"amount": 15000000, "pct_turnover": 0.03},
+      "incorrect_information": {"amount": 7500000, "pct_turnover": 0.01}
+    },
+    "source": "https://artificialintelligenceact.eu/"
+  },
+  "risk_classification": {
+    "question": "Comment sont classifiés les agents IA de votre organisation selon le EU AI Act ?",
+    "levels": [
+      {
+        "level": "unacceptable",
+        "label": "Risque inacceptable",
+        "description": "Systèmes interdits : scoring social, manipulation subliminale, exploitation de vulnérabilités, identification biométrique en temps réel dans l'espace public (sauf exceptions).",
+        "action": "Interdiction totale — ces systèmes ne peuvent pas être déployés dans l'UE."
+      },
+      {
+        "level": "high",
+        "label": "Haut risque",
+        "description": "Systèmes utilisés dans : biométrie, infrastructures critiques, éducation, emploi, services essentiels (crédit, assurance), forces de l'ordre, immigration, justice.",
+        "action": "Obligations complètes : documentation technique, évaluation de conformité, marquage CE, monitoring post-déploiement."
+      },
+      {
+        "level": "limited",
+        "label": "Risque limité",
+        "description": "Systèmes avec obligations de transparence : chatbots, deepfakes, systèmes de génération de contenu.",
+        "action": "Obligations de transparence : informer l'utilisateur qu'il interagit avec une IA."
+      },
+      {
+        "level": "minimal",
+        "label": "Risque minimal",
+        "description": "La grande majorité des systèmes IA : filtres anti-spam, jeux vidéo, assistants de recommandation.",
+        "action": "Aucune obligation spécifique."
+      }
+    ]
+  },
+  "obligations": [
+    {
+      "id": "EUAI-ART09",
+      "article": "Article 9",
+      "title": "Système de gestion des risques",
+      "description": "Un système de gestion des risques doit être établi, mis en œuvre, documenté et maintenu pour chaque système IA à haut risque.",
+      "sub_requirements": [
+        {
+          "id": "EUAI-09-R01",
+          "title": "Identification et analyse des risques",
+          "question": "Un processus formel d'identification et d'analyse des risques IA est-il en place pour chaque agent à haut risque ?",
+          "guidance": "Le système de gestion des risques doit identifier les risques connus et prévisibles, estimer et évaluer les risques, et adopter des mesures de gestion des risques appropriées.",
+          "maturity_levels": {
+            "0": "Aucun processus d'analyse de risques pour les systèmes IA",
+            "1": "Analyse de risques ad hoc, pas de processus formel",
+            "2": "Processus formalisé d'analyse de risques, appliqué à chaque agent à haut risque",
+            "3": "Analyse de risques continue, mise à jour automatique, intégration dans le cycle de vie"
+          }
+        },
+        {
+          "id": "EUAI-09-R02",
+          "title": "Mesures de gestion des risques",
+          "question": "Des mesures d'atténuation sont-elles définies et implémentées pour chaque risque identifié ?",
+          "guidance": "Les mesures doivent réduire les risques au niveau acceptable en tenant compte de l'état de l'art, des attentes des utilisateurs et de l'usage prévu.",
+          "maturity_levels": {
+            "0": "Aucune mesure d'atténuation définie",
+            "1": "Mesures partielles, pas de suivi de leur efficacité",
+            "2": "Plan de traitement des risques documenté, mesures implémentées et suivies",
+            "3": "Mesures testées régulièrement, efficacité mesurée, amélioration continue"
+          }
+        },
+        {
+          "id": "EUAI-09-R03",
+          "title": "Tests et validation",
+          "question": "Les systèmes IA à haut risque sont-ils testés pour valider l'efficacité des mesures de gestion des risques ?",
+          "guidance": "Des tests appropriés doivent être effectués à chaque étape du développement et avant la mise sur le marché.",
+          "maturity_levels": {
+            "0": "Aucun test de sécurité spécifique aux systèmes IA",
+            "1": "Tests fonctionnels mais pas de tests de sécurité/robustesse",
+            "2": "Tests de sécurité incluant red teaming, tests adversariaux",
+            "3": "Programme de test continu avec benchmarks, red teaming automatisé, tests de régression"
+          }
+        }
+      ]
+    },
+    {
+      "id": "EUAI-ART10",
+      "article": "Article 10",
+      "title": "Données et gouvernance des données",
+      "description": "Les jeux de données d'entraînement, de validation et de test doivent être soumis à des pratiques de gouvernance et de gestion appropriées.",
+      "sub_requirements": [
+        {
+          "id": "EUAI-10-R01",
+          "title": "Qualité et gouvernance des données",
+          "question": "Les données utilisées par les agents IA (entraînement, RAG, contexte) sont-elles soumises à un processus de gouvernance ?",
+          "guidance": "Les données doivent être pertinentes, représentatives, exemptes d'erreurs et complètes au regard de l'usage prévu.",
+          "maturity_levels": {
+            "0": "Aucune gouvernance des données utilisées par les agents",
+            "1": "Inventaire des sources de données mais pas de contrôle qualité",
+            "2": "Processus de validation des données, vérification de biais, documentation",
+            "3": "Gouvernance complète avec lignage, contrôle de qualité automatisé, tests de biais continus"
+          }
+        }
+      ]
+    },
+    {
+      "id": "EUAI-ART11",
+      "article": "Article 11",
+      "title": "Documentation technique",
+      "description": "La documentation technique doit être établie avant la mise sur le marché et maintenue à jour.",
+      "sub_requirements": [
+        {
+          "id": "EUAI-11-R01",
+          "title": "Documentation complète du système IA",
+          "question": "Une documentation technique complète existe-t-elle pour chaque agent IA à haut risque (architecture, données, performances, limitations) ?",
+          "guidance": "La documentation doit permettre aux autorités d'évaluer la conformité du système.",
+          "maturity_levels": {
+            "0": "Aucune documentation technique des agents IA",
+            "1": "Documentation partielle (architecture uniquement)",
+            "2": "Documentation complète couvrant architecture, données, performances et limitations",
+            "3": "Documentation maintenue à jour automatiquement, versionnée, accessible aux autorités"
+          }
+        }
+      ]
+    },
+    {
+      "id": "EUAI-ART12",
+      "article": "Article 12",
+      "title": "Conservation des registres (Logging)",
+      "description": "Les systèmes IA à haut risque doivent permettre l'enregistrement automatique des événements (logs) pendant toute leur durée de vie.",
+      "sub_requirements": [
+        {
+          "id": "EUAI-12-R01",
+          "title": "Logging automatique des actions",
+          "question": "Les actions des agents IA sont-elles automatiquement enregistrées avec suffisamment de détails pour permettre une traçabilité complète ?",
+          "guidance": "Les logs doivent enregistrer le moment d'utilisation, la base de données de référence, les données d'entrée, et l'identification des personnes concernées.",
+          "maturity_levels": {
+            "0": "Aucun logging des actions des agents IA",
+            "1": "Logging partiel (requêtes uniquement, pas les actions)",
+            "2": "Logging complet des entrées, sorties, actions et décisions, conservation 6 mois minimum",
+            "3": "Logging immutable, horodatage cryptographique, audit trail complet, rétention conforme"
+          }
+        }
+      ]
+    },
+    {
+      "id": "EUAI-ART13",
+      "article": "Article 13",
+      "title": "Transparence et information",
+      "description": "Les systèmes IA à haut risque doivent être conçus de manière à garantir un fonctionnement suffisamment transparent.",
+      "sub_requirements": [
+        {
+          "id": "EUAI-13-R01",
+          "title": "Information des utilisateurs",
+          "question": "Les utilisateurs sont-ils clairement informés qu'ils interagissent avec un agent IA et de ses capacités et limitations ?",
+          "guidance": "Les instructions d'utilisation doivent inclure l'identité du fournisseur, les caractéristiques du système, ses performances et limitations connues.",
+          "maturity_levels": {
+            "0": "Les utilisateurs ne savent pas qu'ils interagissent avec un agent IA",
+            "1": "Mention que c'est une IA, mais pas d'information sur les capacités/limitations",
+            "2": "Documentation claire des capacités, limitations, et conditions d'utilisation prévues",
+            "3": "Transparence proactive avec scoring de confiance, avertissements contextuels"
+          }
+        }
+      ]
+    },
+    {
+      "id": "EUAI-ART14",
+      "article": "Article 14",
+      "title": "Contrôle humain",
+      "description": "Les systèmes IA à haut risque doivent être conçus de façon à pouvoir être efficacement supervisés par des personnes physiques.",
+      "sub_requirements": [
+        {
+          "id": "EUAI-14-R01",
+          "title": "Supervision humaine effective",
+          "question": "Des mécanismes de supervision humaine permettent-ils d'intervenir sur les décisions des agents à haut risque ?",
+          "guidance": "La supervision doit permettre de comprendre les capacités du système, de détecter les anomalies, de décider de ne pas utiliser le système, et d'intervenir ou interrompre son fonctionnement.",
+          "maturity_levels": {
+            "0": "Aucune possibilité d'intervention humaine",
+            "1": "Intervention possible mais pas en temps réel",
+            "2": "Human-in-the-loop pour les décisions à haut risque, intervention en temps réel possible",
+            "3": "Supervision adaptative selon le niveau de risque, tableau de bord temps réel, escalade automatique"
+          }
+        },
+        {
+          "id": "EUAI-14-R02",
+          "title": "Compétence des superviseurs",
+          "question": "Les personnes chargées de la supervision humaine ont-elles les compétences et l'autorité nécessaires ?",
+          "guidance": "Les superviseurs doivent être formés, comprendre les capacités et limitations du système, et avoir l'autorité de l'arrêter.",
+          "maturity_levels": {
+            "0": "Pas de superviseur désigné",
+            "1": "Superviseur désigné mais pas formé spécifiquement à l'IA",
+            "2": "Superviseurs formés aux risques IA, rôles et responsabilités documentés",
+            "3": "Programme de formation continue, certification interne, exercices de simulation"
+          }
+        }
+      ]
+    },
+    {
+      "id": "EUAI-ART15",
+      "article": "Article 15",
+      "title": "Précision, robustesse et cybersécurité",
+      "description": "Les systèmes IA à haut risque doivent atteindre un niveau approprié de précision, robustesse et cybersécurité.",
+      "sub_requirements": [
+        {
+          "id": "EUAI-15-R01",
+          "title": "Résilience aux attaques adversarielles",
+          "question": "Les agents IA sont-ils testés et protégés contre les attaques adversarielles (prompt injection, data poisoning, model extraction) ?",
+          "guidance": "Les mesures techniques doivent inclure la résilience aux tentatives de manipulation par des tiers (prompt injection, empoisonnement de données).",
+          "maturity_levels": {
+            "0": "Aucune protection contre les attaques adversarielles",
+            "1": "Conscience du risque mais pas de protection implémentée",
+            "2": "Protections implémentées (input filtering, output validation), tests effectués",
+            "3": "Red teaming régulier, protection multi-couches, mise à jour continue des défenses"
+          }
+        },
+        {
+          "id": "EUAI-15-R02",
+          "title": "Métriques de performance",
+          "question": "Des métriques de performance (précision, fiabilité, robustesse) sont-elles définies et suivies pour chaque agent à haut risque ?",
+          "guidance": "Le niveau de précision doit être approprié à l'usage prévu et communiqué dans les instructions d'utilisation.",
+          "maturity_levels": {
+            "0": "Aucune métrique de performance définie",
+            "1": "Métriques basiques (taux d'erreur) mais pas de suivi continu",
+            "2": "Métriques formalisées, monitoring continu, benchmarks réguliers",
+            "3": "Dashboard temps réel, alertes automatiques sur les dégradations, SLO formalisés"
+          }
+        }
+      ]
+    },
+    {
+      "id": "EUAI-ART26",
+      "article": "Article 26",
+      "title": "Obligations des déployeurs",
+      "description": "Les déployeurs de systèmes IA à haut risque doivent prendre des mesures techniques et organisationnelles appropriées.",
+      "sub_requirements": [
+        {
+          "id": "EUAI-26-R01",
+          "title": "Conformité d'utilisation",
+          "question": "Les agents IA à haut risque sont-ils utilisés conformément aux instructions d'utilisation fournies par le fournisseur ?",
+          "guidance": "Le déployeur doit s'assurer que les données d'entrée sont pertinentes et que le système est utilisé dans le cadre prévu.",
+          "maturity_levels": {
+            "0": "Aucune vérification de la conformité d'utilisation",
+            "1": "Instructions du fournisseur connues mais pas systématiquement suivies",
+            "2": "Processus de vérification de la conformité d'utilisation, documentation",
+            "3": "Contrôle automatisé de la conformité d'utilisation, alertes en cas de déviation"
+          }
+        },
+        {
+          "id": "EUAI-26-R02",
+          "title": "Évaluation d'impact",
+          "question": "Une évaluation d'impact sur les droits fondamentaux a-t-elle été réalisée avant le déploiement des agents IA à haut risque ?",
+          "guidance": "Obligatoire pour les organismes publics et les déployeurs d'IA dans certains domaines sensibles (crédit, assurance, emploi).",
+          "maturity_levels": {
+            "0": "Aucune évaluation d'impact réalisée",
+            "1": "Évaluation informelle sans documentation",
+            "2": "AIPD (AI Impact Assessment) formelle documentée pour chaque agent à haut risque",
+            "3": "AIPD intégrée dans le cycle de vie, revue périodique, consultation des parties prenantes"
+          }
+        }
+      ]
+    }
+  ]
+}
